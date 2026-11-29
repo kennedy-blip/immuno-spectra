@@ -1,0 +1,30 @@
+{
+  "appId": "com.immunospectra.clinical",
+  "appName": "IMMUNO-SPECTRA",
+  "webDir": "build",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#070d18"
+  },
+  "plugins": {
+    "ImmunoRhinoAcoustic": {
+      "sampleRateHz": 48000,
+      "audioSource": "UNPROCESSED",
+      "fftSize": 4096,
+      "enableBarometricCompensation": true
+    },
+    "ImmunoWhealCamera": {
+      "manualFocusCalibration": true,
+      "awbLockD65": true,
+      "enablePolarizedGreenChannel": true,
+      "referenceCardWidthMm": 20.0
+    }
+  }
+}
