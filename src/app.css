@@ -1,0 +1,621 @@
+/* ==========================================================================
+   IMMUNO-SPECTRA — Next-Gen Liquid & Frosted Glassmorphism Clinical System
+   4 Specialized Themes | 4-Layer Z-Axis Depth Hierarchy | Eco-Glass Mode
+   ========================================================================== */
+
+:root {
+  --pointer-angle: 132deg;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Default: Obsidian Immunology Lab */
+  --bg-void: #070d18;
+  --surface-deck: rgba(9, 16, 28, 0.68);
+  --surface-card: rgba(13, 23, 39, 0.72);
+  --surface-card-strong: rgba(15, 26, 44, 0.86);
+  --surface-input: rgba(6, 12, 23, 0.78);
+  --surface-modal: rgba(8, 15, 28, 0.90);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent-cyan: #06b6d4;
+  --accent-emerald: #10b981;
+  --accent-coral: #f43f5e;
+  --accent-amber: #f59e0b;
+  --accent-violet: #8b5cf6;
+
+  --border-subtle: rgba(148, 163, 184, 0.18);
+  --specular-top: rgba(255, 255, 255, 0.24);
+  --refraction-1: rgba(6, 182, 212, 0.62);
+  --refraction-2: rgba(16, 185, 129, 0.45);
+  --refraction-3: rgba(244, 63, 94, 0.48);
+
+  --glass-blur: blur(22px) saturate(185%);
+  --card-blur: blur(16px) saturate(165%);
+  --shadow-deck: 0 24px 64px -16px rgba(2, 6, 23, 0.75);
+  --shadow-card: 0 12px 32px -10px rgba(2, 6, 23, 0.58);
+  --grain-opacity: 0.035;
+}
+
+/* Theme 2: Daylight Allergy Clinic (High-Luminosity Frosted Glass) */
+[data-theme="daylight"] {
+  --bg-void: #f8fafc;
+  --surface-deck: rgba(255, 255, 255, 0.84);
+  --surface-card: rgba(255, 255, 255, 0.88);
+  --surface-card-strong: rgba(248, 250, 252, 0.96);
+  --surface-input: rgba(241, 245, 249, 0.92);
+  --surface-modal: rgba(255, 255, 255, 0.95);
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  --accent-cyan: #0284c7;
+  --accent-emerald: #0d9488;
+  --accent-coral: #e11d48;
+  --accent-amber: #d97706;
+  --accent-violet: #7c3aed;
+
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --specular-top: rgba(255, 255, 255, 0.95);
+  --refraction-1: rgba(2, 132, 199, 0.48);
+  --refraction-2: rgba(13, 148, 136, 0.40);
+  --refraction-3: rgba(225, 29, 72, 0.34);
+
+  --glass-blur: blur(22px) saturate(175%);
+  --card-blur: blur(14px) saturate(160%);
+  --shadow-deck: 0 22px 54px -16px rgba(15, 23, 42, 0.14);
+  --shadow-card: 0 10px 26px -10px rgba(15, 23, 42, 0.10);
+  --grain-opacity: 0.025;
+}
+
+/* Theme 3: Erythema-Contrast Dermoscopy Darkroom (540 nm Green-Channel) */
+[data-theme="erythema"] {
+  --bg-void: #030b08;
+  --surface-deck: rgba(5, 20, 14, 0.78);
+  --surface-card: rgba(8, 28, 19, 0.82);
+  --surface-card-strong: rgba(10, 34, 24, 0.92);
+  --surface-input: rgba(4, 15, 10, 0.88);
+  --surface-modal: rgba(5, 20, 14, 0.95);
+
+  --text-primary: #ecfdf5;
+  --text-secondary: #86efac;
+  --text-muted: #4ade80;
+
+  --accent-cyan: #22d3ee;
+  --accent-emerald: #34d399;
+  --accent-coral: #fb7185;
+  --accent-amber: #facc15;
+  --accent-violet: #a78bfa;
+
+  --border-subtle: rgba(52, 211, 153, 0.24);
+  --specular-top: rgba(167, 243, 208, 0.28);
+  --refraction-1: rgba(52, 211, 153, 0.72);
+  --refraction-2: rgba(34, 211, 238, 0.48);
+  --refraction-3: rgba(251, 113, 133, 0.56);
+
+  --glass-blur: blur(20px) saturate(200%);
+  --card-blur: blur(14px) saturate(180%);
+  --shadow-deck: 0 24px 64px -16px rgba(0, 0, 0, 0.88);
+  --shadow-card: 0 12px 32px -10px rgba(0, 0, 0, 0.72);
+  --grain-opacity: 0.04;
+}
+
+/* Theme 4: Eco-Glass / Low-GPU Fallback (Android API < 31 / Battery Saver) */
+[data-theme="ecoglass"] {
+  --bg-void: #0a121f;
+  --surface-deck: #0d1624;
+  --surface-card: #111d30;
+  --surface-card-strong: #152339;
+  --surface-input: #09101c;
+  --surface-modal: #0f192a;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-cyan: #06b6d4;
+  --accent-emerald: #10b981;
+  --accent-coral: #f43f5e;
+  --accent-amber: #f59e0b;
+  --accent-violet: #8b5cf6;
+
+  --border-subtle: rgba(148, 163, 184, 0.24);
+  --specular-top: rgba(255, 255, 255, 0.14);
+  --refraction-1: rgba(6, 182, 212, 0.42);
+  --refraction-2: rgba(16, 185, 129, 0.36);
+  --refraction-3: rgba(244, 63, 94, 0.34);
+
+  --glass-blur: none;
+  --card-blur: none;
+  --shadow-deck: 0 10px 24px -8px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 6px 16px -6px rgba(0, 0, 0, 0.42);
+  --grain-opacity: 0.02;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Layer 0: Reactive WebGL2 Canvas Underlay */
+.webgl-underlay-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Depth-Push Wrapper for Layer 3 Modals */
+.workspace-depth-stage {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center top;
+  padding-bottom: 108px;
+}
+
+.workspace-depth-stage.depth-pushed {
+  transform: scale(0.94);
+  border-radius: 28px;
+  filter: brightness(0.68);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Layer 1: Primary Frosted Glass Workspace Deck with 1px Refractive Dispersion Border */
+.glass-deck {
+  position: relative;
+  border-radius: 24px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface-deck), var(--surface-deck)) padding-box,
+    conic-gradient(
+      from var(--pointer-angle),
+      var(--refraction-1),
+      var(--border-subtle) 22%,
+      var(--refraction-2) 48%,
+      var(--border-subtle) 72%,
+      var(--refraction-3) 88%,
+      var(--refraction-1)
+    ) border-box;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-deck), inset 0 1px 0 0 var(--specular-top);
+  overflow: hidden;
+}
+
+/* Layer 2: Interactive Diagnostic Cards & Oscilloscopes */
+.glass-card {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface-card), var(--surface-card)) padding-box,
+    linear-gradient(
+      var(--pointer-angle),
+      var(--refraction-1),
+      var(--border-subtle) 45%,
+      var(--refraction-2)
+    ) border-box;
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+  box-shadow: var(--shadow-card), inset 0 1px 0 0 var(--specular-top);
+  padding: 18px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.24s ease;
+  overflow: hidden;
+}
+
+.glass-card.tactile:hover {
+  transform: translateY(-3px) scale(1.012);
+}
+
+.glass-card.tactile:active {
+  transform: scale(0.975);
+}
+
+/* Anodized SVG Film-Grain Overlay across Glass Surfaces */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: overlay;
+}
+
+/* Layer 3: Floating Glass Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(2, 6, 23, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeInBackdrop 0.22s ease;
+}
+
+.modal-glass-panel {
+  width: min(920px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface-modal), var(--surface-modal)) padding-box,
+    conic-gradient(
+      from var(--pointer-angle),
+      var(--refraction-1),
+      var(--refraction-2) 38%,
+      var(--refraction-3) 76%,
+      var(--refraction-1)
+    ) border-box;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: 0 32px 84px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 var(--specular-top);
+  padding: 24px;
+  animation: modalSpringIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeInBackdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSpringIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Typography & Clinical Data Elements */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.kpi-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-subtitle {
+  margin: 4px 0 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* Clinical Pills & Status Badges */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-input);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.pill-cyan {
+  background: rgba(6, 182, 212, 0.14);
+  border-color: rgba(6, 182, 212, 0.42);
+  color: var(--accent-cyan);
+}
+
+.pill-emerald {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.44);
+  color: var(--accent-emerald);
+}
+
+.pill-coral {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.48);
+  color: var(--accent-coral);
+}
+
+.pill-amber {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.46);
+  color: var(--accent-amber);
+}
+
+.pill-violet {
+  background: rgba(139, 92, 246, 0.16);
+  border-color: rgba(139, 92, 246, 0.46);
+  color: var(--accent-violet);
+}
+
+/* Tactile Buttons & Preset Chips */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card-strong);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 8px 20px -8px rgba(6, 182, 212, 0.38);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-emerald));
+  color: #04131c;
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: #ffffff;
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.btn-ghost {
+  background: transparent;
+}
+
+.btn-chip {
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+}
+
+.btn-chip.active {
+  background: rgba(6, 182, 212, 0.22);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Inputs, Sliders & Selects */
+.immuno-input,
+.immuno-select {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-input);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.immuno-input:focus,
+.immuno-select:focus {
+  border-color: var(--accent-cyan);
+}
+
+.immuno-range {
+  width: 100%;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+/* Responsive Clinical Grids */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.col-span-5 { grid-column: span 5; }
+.col-span-7 { grid-column: span 7; }
+.col-span-4 { grid-column: span 4; }
+.col-span-8 { grid-column: span 8; }
+.col-span-12 { grid-column: span 12; }
+
+/* Clinical Oscilloscope / Plot Frame */
+.scope-frame {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(3, 8, 18, 0.72);
+  padding: 10px;
+  overflow: hidden;
+}
+
+[data-theme="daylight"] .scope-frame {
+  background: rgba(241, 245, 249, 0.92);
+}
+
+/* Clinical Alert Callout Banners */
+.alert-banner {
+  border-radius: 14px;
+  padding: 12px 15px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-input);
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+
+.alert-banner.critical {
+  border-color: rgba(244, 63, 94, 0.62);
+  background: rgba(244, 63, 94, 0.14);
+}
+
+.alert-banner.warning {
+  border-color: rgba(245, 158, 11, 0.56);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.alert-banner.safe {
+  border-color: rgba(16, 185, 129, 0.52);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+/* Compact Clinical Data Table */
+.immuno-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+}
+
+.immuno-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.immuno-table th,
+.immuno-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.immuno-table th {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  background: var(--surface-input);
+}
+
+/* Mobile APK Frame Override — stacks grids inside simulated phone viewport */
+.mobile-preview-content .grid-2,
+.mobile-preview-content .grid-3,
+.mobile-preview-content .grid-4,
+.mobile-preview-content .grid-12 {
+  grid-template-columns: 1fr !important;
+}
+
+.mobile-preview-content .col-span-5,
+.mobile-preview-content .col-span-7,
+.mobile-preview-content .col-span-4,
+.mobile-preview-content .col-span-8 {
+  grid-column: span 1 !important;
+}
+
+@media (max-width: 1040px) {
+  .grid-12 {
+    grid-template-columns: 1fr;
+  }
+  .col-span-5, .col-span-7, .col-span-4, .col-span-8 {
+    grid-column: span 1;
+  }
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .grid-2, .grid-3, .grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Print Stylesheet for 1-Tap AAAAI/WAO Action Plan & Clinical Allergist Handoff */
+@media print {
+  .webgl-underlay-canvas,
+  .film-grain-overlay,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .glass-deck, .glass-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}

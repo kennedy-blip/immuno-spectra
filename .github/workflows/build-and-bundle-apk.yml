@@ -1,0 +1,263 @@
+name: Build & Bundle IMMUNO-SPECTRA Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - "arena/**"
+    paths-ignore:
+      - "static/releases/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Compile SvelteKit + Capacitor 6 Kotlin Plugins -> Signed Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout IMMUNO-SPECTRA Repository
+        uses: actions/checkout@v4
+
+      - name: Verify 0.0% TypeScript Strict Polyglot Policy
+        run: |
+          TS_COUNT=$(find . -not -path './node_modules/*' -not -path './.git/*' \( -name '*.ts' -o -name '*.tsx' -o -name 'tsconfig.json' \) | wc -l)
+          if [ "$TS_COUNT" -ne 0 ]; then
+            echo "ERROR: TypeScript files detected ($TS_COUNT). Strict 0.0% TypeScript policy violated."
+            exit 1
+          fi
+          echo "Verified: 0.0% TypeScript across repository."
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Python 3.12 Immunology Solvers
+        run: |
+          python3 -c "
+          from python_immuno.histamine_anaphylaxis_rk4 import simulate_mast_cell_rk4, evaluate_pen_fast, simulate_epinephrine_pk
+          from python_immuno.rhinomanometry_crd_solver import solve_unilateral_rhinomanometry, solve_sinus_helmholtz, evaluate_molecular_crd, audit_immunotherapy_quote
+          r1 = simulate_mast_cell_rk4(allergen_load=1.0, baseline_tryptase=4.8)
+          assert r1['peak_histamine_nm'] > 0 and r1['tryptase_threshold_ng_ml'] > 7.0
+          r2 = solve_unilateral_rhinomanometry(left_pnif_lpm=72.0, right_pnif_lpm=73.0)
+          assert abs(r2['nasal_partition_ratio']) < 0.05
+          r3 = solve_sinus_helmholtz(ostium_area_mm2=4.5, sinus_volume_cm3=15.0)
+          assert 100.0 <= r3['helmholtz_freq_hz'] <= 350.0
+          print('Python 3.12 immunology solvers verified cleanly.')
+          "
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Verify Preinstalled Android SDK (API 34 + Build Tools)
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          ls -la "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" || true
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKMGR" ] && [ ! -d "$ANDROID_HOME/platforms/android-34" ]; then
+            yes | "$SDKMGR" --licenses || true
+            "$SDKMGR" "platforms;android-34" "build-tools;34.0.0"
+          fi
+
+      - name: Install Dependencies & Build Static Web Assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Bootstrap Capacitor 6 Android, Wire Kotlin Plugins & Sync
+        run: |
+          mkdir -p /tmp/immuno_plugins
+          cp -r android/app/src/main/java/com/immunospectra/plugins/*.kt /tmp/immuno_plugins/
+          if [ ! -f "android/gradlew" ]; then
+            rm -rf android
+            npx cap add android
+          fi
+          mkdir -p android/app/src/main/java/com/immunospectra/plugins
+          cp -r /tmp/immuno_plugins/*.kt android/app/src/main/java/com/immunospectra/plugins/
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          # 1. Configure SDK versions in android/variables.gradle
+          vars_path = Path('android/variables.gradle')
+          if vars_path.exists():
+              txt = vars_path.read_text()
+              txt = txt.replace('minSdkVersion = 22', 'minSdkVersion = 26')
+              vars_path.write_text(txt)
+
+          # 2. Add Kotlin Gradle plugin classpath in android/build.gradle
+          root_gradle = Path('android/build.gradle')
+          rtxt = root_gradle.read_text()
+          if 'kotlin-gradle-plugin' not in rtxt:
+              rtxt = rtxt.replace(
+                  "classpath 'com.android.tools.build:gradle:",
+                  "classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22'\n        classpath 'com.android.tools.build:gradle:"
+              )
+              root_gradle.write_text(rtxt)
+
+          # 3. Enable kotlin-android plugin, JVM 17 target, and stdlib in android/app/build.gradle
+          app_gradle = Path('android/app/build.gradle')
+          atxt = app_gradle.read_text()
+          if "apply plugin: 'kotlin-android'" not in atxt:
+              atxt = atxt.replace(
+                  "apply plugin: 'com.android.application'",
+                  "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'"
+              )
+          if 'kotlinOptions' not in atxt:
+              kotlin_block = (
+                  "compileOptions {\n"
+                  "        sourceCompatibility JavaVersion.VERSION_17\n"
+                  "        targetCompatibility JavaVersion.VERSION_17\n"
+                  "    }\n"
+                  "    kotlinOptions {\n"
+                  "        jvmTarget = '17'\n"
+                  "    }\n"
+                  "    buildTypes {"
+              )
+              atxt = atxt.replace('buildTypes {', kotlin_block, 1)
+          if 'kotlin-stdlib' not in atxt:
+              atxt = atxt.replace(
+                  'dependencies {',
+                  'dependencies {\n    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"',
+                  1
+              )
+          app_gradle.write_text(atxt)
+
+          # 4. Register ImmunoRhinoAcousticPlugin & ImmunoWhealCameraPlugin in MainActivity.java
+          main_act = Path('android/app/src/main/java/com/immunospectra/clinical/MainActivity.java')
+          main_act.parent.mkdir(parents=True, exist_ok=True)
+          main_act.write_text(
+              "package com.immunospectra.clinical;\n\n"
+              "import android.os.Bundle;\n"
+              "import com.getcapacitor.BridgeActivity;\n"
+              "import com.immunospectra.plugins.ImmunoRhinoAcousticPlugin;\n"
+              "import com.immunospectra.plugins.ImmunoWhealCameraPlugin;\n\n"
+              "public class MainActivity extends BridgeActivity {\n"
+              "    @Override\n"
+              "    public void onCreate(Bundle savedInstanceState) {\n"
+              "        registerPlugin(ImmunoRhinoAcousticPlugin.class);\n"
+              "        registerPlugin(ImmunoWhealCameraPlugin.class);\n"
+              "        super.onCreate(savedInstanceState);\n"
+              "    }\n"
+              "}\n"
+          )
+
+          # 5. Add clinical sensor permissions to AndroidManifest.xml
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          mtxt = manifest.read_text()
+          perms = (
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+              '    <uses-permission android:name="android.permission.CAMERA" />\n'
+              '    <uses-permission android:name="android.permission.FLASHLIGHT" />\n'
+              '    <uses-permission android:name="android.permission.VIBRATE" />\n'
+              '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n'
+              '    <uses-feature android:name="android.hardware.sensor.barometer" android:required="false" />\n'
+          )
+          if 'RECORD_AUDIO' not in mtxt:
+              mtxt = mtxt.replace('<application', perms + '    <application', 1)
+              manifest.write_text(mtxt)
+          print('Capacitor 6 Android + Kotlin 1.9.22 wiring complete.')
+          PY
+
+          npx cap sync android
+
+      - name: Generate / Decode Release Signing Keystore
+        run: |
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/immuno-release.keystore
+          else
+            keytool -genkey -v -keystore android/app/immuno-release.keystore \
+              -alias immuno-spectra -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass immunoSpectra33 -keypass immunoSpectra33 \
+              -dname "CN=IMMUNO-SPECTRA, OU=Clinical Immunology, O=ImmunoSpectra, L=Karatina, ST=Nyeri, C=KE"
+          fi
+
+      - name: Build, Zipalign & Sign Android Release APK via Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if ! ./gradlew assembleRelease --no-daemon > /tmp/gradle.log 2>&1; then
+            tail -n 45 /tmp/gradle.log | while IFS= read -r line; do echo "::error::$line"; done
+            cat /tmp/gradle.log
+            exit 1
+          fi
+          tail -n 30 /tmp/gradle.log
+          APK_UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
+          APK_RELEASE="app/build/outputs/apk/release/app-release.apk"
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools"/* | sort -V | tail -n 1)
+          echo "Using Android build-tools: $BUILD_TOOLS"
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$APK_UNSIGNED" app/build/outputs/apk/release/app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks app/immuno-release.keystore \
+            --ks-key-alias immuno-spectra \
+            --ks-pass pass:immunoSpectra33 \
+            --key-pass pass:immunoSpectra33 \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$APK_RELEASE" \
+            app/build/outputs/apk/release/app-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK_RELEASE"
+
+      - name: Bundle Signed Release APK & SHA-256 Verification Manifest
+        run: |
+          mkdir -p static/releases
+          cp android/app/build/outputs/apk/release/app-release.apk static/releases/immuno-spectra-v33.0.0.apk
+          python3 - <<'PY'
+          import datetime, hashlib, json
+          from pathlib import Path
+
+          apk = Path('static/releases/immuno-spectra-v33.0.0.apk')
+          raw = apk.read_bytes()
+          sha = hashlib.sha256(raw).hexdigest()
+          manifest = {
+              "packageId": "com.immunospectra.clinical",
+              "version": "33.0.0-polyglot",
+              "filename": "immuno-spectra-v33.0.0.apk",
+              "sha256": sha,
+              "sizeBytes": len(raw),
+              "minSdk": 26,
+              "targetSdk": 34,
+              "signedSchemes": ["APK Signature v1", "APK Signature v2", "APK Signature v3"],
+              "nativePlugins": ["ImmunoRhinoAcousticPlugin.kt", "ImmunoWhealCameraPlugin.kt"],
+              "builtAtUtc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+          }
+          Path('static/releases/immuno-spectra-v33.0.0.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          print(f"Bundled Release APK SHA-256: {sha} ({len(raw)} bytes)")
+          PY
+
+      - name: Upload Signed Android Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: immuno-spectra-v33.0.0-apk
+          path: |
+            static/releases/immuno-spectra-v33.0.0.apk
+            static/releases/immuno-spectra-v33.0.0.json
+          retention-days: 90
+
+      - name: Commit & Push Signed Release APK into static/releases/
+        run: |
+          git config user.name "immuno-spectra-bot"
+          git config user.email "immuno-spectra-bot@users.noreply.github.com"
+          git add -f static/releases/immuno-spectra-v33.0.0.apk static/releases/immuno-spectra-v33.0.0.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): bundle signed IMMUNO-SPECTRA v33.0.0 Android APK [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

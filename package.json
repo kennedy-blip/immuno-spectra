@@ -1,0 +1,26 @@
+{
+  "name": "immuno-spectra",
+  "version": "33.0.0",
+  "description": "IMMUNO-SPECTRA — Acoustic Nasal Patency Rhinomanometry, WebGL2 Wheal-and-Flare Planimetry & UAS7 Lab, NIAID Anaphylaxis Epinephrine Shield + PEN-FAST De-Labeler, Mast-Cell Histamine/Tryptase/DAO RK4 Kinetics & Molecular CRD / CPT 95165 Auditor",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite dev --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "cap:sync": "npx cap sync android",
+    "verify:zero-ts": "node -e \"const fs=require('fs'),p=require('path');const bad=[];function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(['node_modules','.git','.svelte-kit','build','dist'].includes(e.name))continue;const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(/\\.tsx?$/.test(e.name)||e.name==='tsconfig.json')bad.push(f);}}walk('.');if(bad.length){console.error('TS files found:',bad);process.exit(1);}console.log('Verified: 0.0% TypeScript');\""
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.1.2",
+    "@sveltejs/adapter-static": "3.0.6",
+    "@sveltejs/kit": "2.8.5",
+    "@sveltejs/vite-plugin-svelte": "3.1.2",
+    "svelte": "4.2.19",
+    "vite": "5.4.11"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
