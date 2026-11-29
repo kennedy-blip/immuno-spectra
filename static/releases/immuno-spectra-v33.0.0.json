@@ -2,8 +2,8 @@
   "packageId": "com.immunospectra.clinical",
   "version": "33.0.0-polyglot",
   "filename": "immuno-spectra-v33.0.0.apk",
-  "sha256": "5b9bf37b559b0be72af3f16d9d86ad2e3691ef8e2e794739b339b2f3388856dd",
-  "sizeBytes": 3123564,
+  "sha256": "6901efec527fadd34181832ff233b3991a163d6085561023bc6c536ca9a3ca99",
+  "sizeBytes": 5937707,
   "minSdk": 26,
   "targetSdk": 34,
   "signedSchemes": [
@@ -15,5 +15,5 @@
     "ImmunoRhinoAcousticPlugin.kt",
     "ImmunoWhealCameraPlugin.kt"
   ],
-  "builtAtUtc": "2026-11-29T23:31:31Z"
+  "builtAtUtc": "2026-11-29T23:35:06Z"
 }
